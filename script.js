@@ -17,8 +17,9 @@ typewriter
     .start();
 
 // JUEGO
-const META_PUNTOS = 50;
+const META_PUNTOS = 100;
 let puntajes = { 1: 0, 2: 0 };
+let p = { 1: 1, 2: 1 };
 let juegoActivo = false;
 let intervalos = { 1: null, 2: null };
     //Para que las imagenes no interfieran con las figuras activas en el juego
@@ -33,7 +34,7 @@ let timeoutsMazo = {
 
 // Teclas para jugar 
 const TECLAS_J1 = ['q', 'w', 'a', 's', 'z', 'x'];
-const TECLAS_J2 = ['o', 'p', 'k', 'l', 'n', 'm'];
+const TECLAS_J2 = ['i', 'o', 'k', 'l', ',', '.'];
 
 // NAVEGACIÓN ENTRE PANTALLAS
 function cambiarPantalla(idPantalla) {
@@ -55,13 +56,41 @@ function salirAlInicio() {
 }
 
 // CONTROLES DE PARTIDA
+
+// Calcula los ms según el puntaje (800ms base, -100ms cada 10 puntos)
+function obtenerVelocidad(jugador) {
+  const puntos = puntajes[jugador];
+  const niveles = puntos > 0 ? Math.floor((puntos - 1) / 10) : 0;
+  return Math.max(300, 800 - niveles * 100);
+}
+
+// Inicia o actualiza el intervalo de aparición de un jugador
+function actualizarIntervaloJugador(jugador) {
+  clearInterval(intervalos[jugador]);
+  clearTimeout(intervalos[jugador]);
+
+  if (!juegoActivo) return;
+
+  const velocidad = obtenerVelocidad(jugador);
+  intervalos[jugador] = setInterval(() => {
+    mostrarPersonajeAleatorio(jugador);
+  }, velocidad);
+}
+
+// Tiempo que el personaje permanece arriba (1000ms base, -100ms cada 10 puntos, mínimo 600ms)
+function obtenerTiempoVisible(jugador) {
+  const puntos = puntajes[jugador];
+  const niveles = puntos > 0 ? Math.floor((puntos - 1) / 10) : 0;
+  return Math.max(650, 1000 - niveles * 100);
+}
+
 function iniciarJuego() {
   if (juegoActivo) return;
   juegoActivo = true;
 
   // Tiempo en el que aparece un personaje en ms
-  intervalos[1] = setInterval(() => mostrarPersonajeAleatorio(1), 800);
-  intervalos[2] = setInterval(() => mostrarPersonajeAleatorio(2), 800);
+  actualizarIntervaloJugador(1);
+  actualizarIntervaloJugador(2);
 }
 
 function pausarJuego() {
@@ -79,6 +108,7 @@ function reiniciarJuego() {
   puntajes = { 1: 0, 2: 0 };
   actualizarMarcador(1);
   actualizarMarcador(2);
+  p = { 1: 1, 2: 1 };
 
   // Esconder todos los personajes activos
   document.querySelectorAll('.hoyo').forEach(hoyo => {
@@ -105,11 +135,13 @@ function mostrarPersonajeAleatorio(jugador) {
 
   hoyoSeleccionado.classList.add('activo');
 
-  // El personaje se esconde 
+  // El personaje se esconde según la velocidad del nivel actual
+  const tiempoVisible = obtenerTiempoVisible(jugador);
+
   clearTimeout(timeoutsOcultar[jugador][indiceAleatorio]);
   timeoutsOcultar[jugador][indiceAleatorio] = setTimeout(() => {
     hoyoSeleccionado.classList.remove('activo');
-  }, 1000);
+  }, tiempoVisible);
 }
 
 function mostrarMazo(jugador, indice) {
@@ -130,16 +162,34 @@ function golpearHoyo(jugador, indice) {
   const hoyo = document.querySelector(`#grid-j${jugador} .hoyo[data-index="${indice}"]`);
   if (!hoyo) return;
 
-  // Siempre muestra el mazo al presionar la tecla del hoyo
   mostrarMazo(jugador, indice);
 
-  // Suma punto solo si el personaje estaba activo en ese hoyo
+  // Suma punto si el personaje estaba activo
   if (hoyo.classList.contains('activo')) {
     clearTimeout(timeoutsOcultar[jugador][indice]);
     hoyo.classList.remove('activo');
-    puntajes[jugador]++;
+
+    const velocidadAnterior = obtenerVelocidad(jugador);
+
+    puntajes[jugador] = puntajes[jugador] + p[jugador];
+    p[jugador] = Math.min(p[jugador] + 1, 5);
     actualizarMarcador(jugador);
     verificarGanador(jugador);
+
+    // Si cruzó un umbral (10, 20, 30...) y el juego sigue, acelera el intervalo
+    if (juegoActivo && obtenerVelocidad(jugador) !== velocidadAnterior) {
+      actualizarIntervaloJugador(jugador);
+    }
+  } 
+  // Penalización de 1 segundo si golpea un hoyo vacío
+  else {
+    p[jugador] = 0;
+    clearInterval(intervalos[jugador]);
+    clearTimeout(intervalos[jugador]);
+
+    intervalos[jugador] = setTimeout(() => {
+      actualizarIntervaloJugador(jugador); // Retoma con la velocidad de su puntaje actual
+    }, 1000);
   }
 }
 
@@ -159,13 +209,9 @@ function verificarGanador(jugador) {
 
     const nombre = jugador === 1 ? "Jugador 1 (Conejo)" : "Jugador 2 (Topo)";
     
-    // CONECTAR AQUÍ CON BACKEND EN PYTHON (Ej. enviar resultados por fetch)
-    // guardarPartidaEnPython(puntajes[1], puntajes[2]);
-
     setTimeout(() => {
       alert(`¡Victoria para el ${nombre}!`);
     }, 100);
-    //Falta agregar imagen de festejo llamada ganador 
   }
 }
 
@@ -178,4 +224,17 @@ document.addEventListener('keydown', (e) => {
   } else if (TECLAS_J2.includes(tecla)) {
     golpearHoyo(2, TECLAS_J2.indexOf(tecla));
   }
+});
+
+// CONTROL CON CLICK EN HUECOS
+document.querySelectorAll('.hoyo').forEach(hoyo => {
+  hoyo.addEventListener('click', () => {
+    const gridPadre = hoyo.closest('#grid-j1, #grid-j2');
+    if (!gridPadre) return;
+
+    const jugador = gridPadre.id === 'grid-j1' ? 1 : 2;
+    const indice = parseInt(hoyo.getAttribute('data-index'), 10);
+
+    golpearHoyo(jugador, indice);
+  });
 });
