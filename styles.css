@@ -153,7 +153,7 @@ kbd {
 #pantalla-juego {
   background-color: var(--verde-neon);
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   padding: 2vh 3vw;
   overflow: hidden;
 }
@@ -162,14 +162,14 @@ kbd {
   display: flex;
   flex: 1;
   width: 100%;
-  max-height: 86vh;
+  height: 100%;
   align-items: center;
   justify-content: space-around;
 }
 
 .lado-jugador {
   position: relative;
-  width: 46%;
+  width: 45%;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -203,7 +203,7 @@ kbd {
 
 .divisor-central {
   width: 5px;
-  height: 80%;
+  height: 84%;
   background-color: var(--negro);
   border-radius: 3px;
 }
@@ -212,7 +212,7 @@ kbd {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 2vh;
+  margin-bottom: 2.5vh;
   flex-shrink: 0;
 }
 
@@ -234,10 +234,10 @@ kbd {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   grid-template-rows: repeat(3, 1fr);
-  gap: 2vh 2.5vw;
-  width: min(90%, 440px);
-  height: 62vh;
-  max-height: 430px;
+  gap: 2.2vh 2.5vw;
+  width: min(88%, 440px);
+  height: 66vh;
+  max-height: 460px;
 }
 
 .hoyo {
@@ -300,22 +300,30 @@ kbd {
   transform: rotate(-32deg) scale(1.05);
 }
 
-/* Controles inferiores */
+/* Controles centrados sobre la línea divisoria */
 .controles-juego {
-  position: relative;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   z-index: 20;
   display: flex;
-  justify-content: center;
-  gap: 28px;
-  height: 6vh;
+  flex-direction: column;
   align-items: center;
-  flex-shrink: 0;
+  justify-content: center;
+  gap: clamp(14px, 2.5vh, 24px);
+  background-color: var(--verde-neon);
+  padding: clamp(12px, 2vh, 20px) 8px;
+  border-radius: 12px;
 }
 
 .btn-icono {
   background: none;
   border: none;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transition: transform 0.15s ease;
 }
 
@@ -334,17 +342,23 @@ kbd {
   .arena-dos-jugadores {
     flex-direction: column;
     justify-content: center;
-    gap: 1.5vh;
+    gap: 2vh;
   }
 
   .lado-jugador {
     width: 100%;
-    height: 46%;
+    height: 45%;
   }
 
   .divisor-central {
     width: 85%;
     height: 4px;
+  }
+
+  .controles-juego {
+    flex-direction: row;
+    gap: 32px;
+    padding: 8px 24px;
   }
 
   .marcador {
