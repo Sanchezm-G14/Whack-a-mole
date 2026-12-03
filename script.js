@@ -183,7 +183,7 @@ function golpearHoyo(jugador, indice) {
   } 
   // Penalización de 1 segundo si golpea un hoyo vacío
   else {
-    p[jugador] = 0;
+    p[jugador] = 1;
     clearInterval(intervalos[jugador]);
     clearTimeout(intervalos[jugador]);
 
