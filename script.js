@@ -18,7 +18,6 @@ typewriter
 
 // SONIDOS
 const sonidoGolpe = new Audio('Sonidos/bien.mp3');
-const sonidoVictoria = new Audio('Sonidos/victoria.mp3');
 const sonidoFallo = new Audio('Sonidos/fallo.mp3');
 
 function reproducirEfecto(audio) {
@@ -211,7 +210,6 @@ function actualizarMarcador(jugador) {
 function verificarGanador(jugador) {
   if (puntajes[jugador] >= META_PUNTOS) {
     pausarJuego();
-    reproducirEfecto(sonidoVictoria);
 
     const bannerGanador = document.getElementById(`ganador-j${jugador}`);
     if (bannerGanador) {
@@ -222,7 +220,7 @@ function verificarGanador(jugador) {
     
     setTimeout(() => {
       alert(`¡Victoria para el ${nombre}!`);
-    }, 3000);
+    }, 100);
   }
 }
 
