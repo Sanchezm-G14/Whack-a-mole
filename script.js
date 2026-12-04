@@ -17,9 +17,9 @@ typewriter
     .start();
 
 // SONIDOS
-const sonidoGolpe = new Audio('sonidos/bienMartillo.mp3');
-const sonidoVictoria = new Audio('sonidos/victoria.mp3');
-const sonidoFallo = new Audio('sonidos/falloMartillo.mp3');
+const sonidoGolpe = new Audio('Sonidos/bienMartillo.mp3');
+const sonidoVictoria = new Audio('Sonidos/victoria.mp3');
+const sonidoFallo = new Audio('Sonidos/falloMartillo.mp3');
 
 function reproducirEfecto(audio) {
   audio.currentTime = 0;
