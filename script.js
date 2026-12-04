@@ -16,6 +16,16 @@ typewriter
     .deleteAll()
     .start();
 
+// SONIDOS
+const sonidoGolpe = new Audio('sonidos/bienMartillo.mp3');
+const sonidoVictoria = new Audio('sonidos/victoria.mp3');
+const sonidoFallo = new Audio('sonidos/falloMartillo.mp3');
+
+function reproducirEfecto(audio) {
+  audio.currentTime = 0;
+  audio.play().catch(() => {}); // Evita errores en consola si el navegador bloquea el autoplay
+}
+
 // JUEGO
 const META_PUNTOS = 100;
 let puntajes = { 1: 0, 2: 0 };
@@ -57,11 +67,14 @@ function salirAlInicio() {
 
 // CONTROLES DE PARTIDA
 
-// Calcula los ms según el puntaje (800ms base, -100ms cada 10 puntos)
+// 800ms en racha 1 -> 400ms en racha 5
 function obtenerVelocidad(jugador) {
-  const puntos = puntajes[jugador];
-  const niveles = puntos > 0 ? Math.floor((puntos - 1) / 10) : 0;
-  return Math.max(300, 800 - niveles * 100);
+  return Math.max(400, 800 - (p[jugador] - 1) * 100);
+}
+
+// 1000ms en racha 1 -> 600ms en racha 5
+function obtenerTiempoVisible(jugador) {
+  return Math.max(600, 1000 - (p[jugador] - 1) * 100);
 }
 
 // Inicia o actualiza el intervalo de aparición de un jugador
@@ -75,13 +88,6 @@ function actualizarIntervaloJugador(jugador) {
   intervalos[jugador] = setInterval(() => {
     mostrarPersonajeAleatorio(jugador);
   }, velocidad);
-}
-
-// Tiempo que el personaje permanece arriba (1000ms base, -100ms cada 10 puntos, mínimo 600ms)
-function obtenerTiempoVisible(jugador) {
-  const puntos = puntajes[jugador];
-  const niveles = puntos > 0 ? Math.floor((puntos - 1) / 10) : 0;
-  return Math.max(650, 1000 - niveles * 100);
 }
 
 function iniciarJuego() {
@@ -166,6 +172,7 @@ function golpearHoyo(jugador, indice) {
 
   // Suma punto si el personaje estaba activo
   if (hoyo.classList.contains('activo')) {
+    reproducirEfecto(sonidoGolpe);
     clearTimeout(timeoutsOcultar[jugador][indice]);
     hoyo.classList.remove('activo');
 
@@ -181,9 +188,12 @@ function golpearHoyo(jugador, indice) {
       actualizarIntervaloJugador(jugador);
     }
   } 
-  // Penalización de 1 segundo si golpea un hoyo vacío
+  // Penalización de 1 segundo y menos 1 puntos si golpea un hoyo vacío
   else {
+    reproducirEfecto(sonidoFallo);
     p[jugador] = 1;
+    puntajes[jugador] = Math.max(0, puntajes[jugador] - 1);
+    actualizarMarcador(jugador);
     clearInterval(intervalos[jugador]);
     clearTimeout(intervalos[jugador]);
 
@@ -201,6 +211,7 @@ function actualizarMarcador(jugador) {
 function verificarGanador(jugador) {
   if (puntajes[jugador] >= META_PUNTOS) {
     pausarJuego();
+    reproducirEfecto(sonidoVictoria);
 
     const bannerGanador = document.getElementById(`ganador-j${jugador}`);
     if (bannerGanador) {
@@ -211,7 +222,7 @@ function verificarGanador(jugador) {
     
     setTimeout(() => {
       alert(`¡Victoria para el ${nombre}!`);
-    }, 100);
+    }, 3000);
   }
 }
 
